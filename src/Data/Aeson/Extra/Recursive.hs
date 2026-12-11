@@ -25,6 +25,8 @@ module Data.Aeson.Extra.Recursive (
     ValueF(..),
     ObjectF,
     ArrayF,
+    Pair,
+    Data.Aeson.Extra.Recursive.object,
     ) where
 
 import Prelude ()
@@ -33,7 +35,6 @@ import Prelude.Compat
 import Data.Aeson
 import Data.Data             (Data)
 import Data.Functor.Foldable
-import Data.HashMap.Strict   (HashMap)
 import Data.Scientific       (Scientific)
 import Data.Text             (Text)
 import Data.Typeable         (Typeable)
@@ -45,14 +46,12 @@ import Data.Vector           (Vector)
 import qualified Data.Functor.Foldable as F
 #endif
 
-#if MIN_VERSION_aeson(2,0,0)
 import qualified Data.Aeson.KeyMap as KM
-#endif
 
 -- | A JSON \"object\" (key\/value map).
 --
--- /Since: aeson-extra-0.3.1.0/
-type ObjectF a = HashMap Text a
+-- /Since: aeson-extra-0.6/
+type ObjectF a = KM.KeyMap a
 
 -- | A JSON \"array\" (sequence).
 --
@@ -74,11 +73,7 @@ data ValueF a
 type instance Base Value = ValueF
 
 instance Recursive Value where
-#if MIN_VERSION_aeson(2,0,0)
-    project (Object o) = ObjectF (KM.toHashMapText o)
-#else
     project (Object o) = ObjectF o
-#endif
     project (Array a)  = ArrayF a
     project (String s) = StringF s
     project (Number n) = NumberF n
@@ -86,13 +81,18 @@ instance Recursive Value where
     project Null       = NullF
 
 instance Corecursive Value where
-#if MIN_VERSION_aeson(2,0,0)
-    embed (ObjectF o) = Object (KM.fromHashMapText o)
-#else
     embed (ObjectF o) = Object o
-#endif
     embed (ArrayF a)  = Array a
     embed (StringF s) = String s
     embed (NumberF n) = Number n
     embed (BoolF b)   = Bool b
     embed NullF       = Null
+
+-- | Counterpart of 'Data.Aeson.Types.Pair'
+-- /Since: aeson-extra-0.6/
+type Pair a = (Key, a)
+
+-- | Counterpart of 'Data.Aeson.object'
+-- /Since: aeson-extra-0.6/
+object :: [Pair a] -> ValueF a
+object = ObjectF . KM.fromList

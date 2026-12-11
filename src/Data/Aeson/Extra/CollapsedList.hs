@@ -23,21 +23,14 @@ import Prelude.Compat
 
 import Control.Applicative (Alternative (..))
 import Data.Aeson.Types    hiding ((.:?))
-import Data.Text           (Text)
 
 #if __GLASGOW_HASKELL__ >= 708
 import Data.Typeable (Typeable)
 #endif
 
 import qualified Data.Foldable       as Foldable
-import qualified Data.Text           as T
 
-#if MIN_VERSION_aeson(2,0,0)
-import qualified Data.Aeson.Key as Key
 import qualified Data.Aeson.KeyMap as KM
-#else
-import qualified Data.HashMap.Strict as KM
-#endif
 
 
 
@@ -131,15 +124,10 @@ instance (FromJSON1 f, Alternative f, FromJSON a) => FromJSON (CollapsedList f a
 -- > Just (V [42])
 -- > λ > decode "{\"value\": [1, 2, 3, 4]}" :: Maybe V
 -- > Just (V [1,2,3,4])
-parseCollapsedList :: (FromJSON a, FromJSON1 f, Alternative f) => Object -> Text -> Parser (f a)
-parseCollapsedList obj key' =
+parseCollapsedList :: (FromJSON a, FromJSON1 f, Alternative f) => Object -> Key -> Parser (f a)
+parseCollapsedList obj key =
     case KM.lookup key obj of
         Nothing   -> pure Control.Applicative.empty
         Just v    -> modifyFailure addKeyName $ (getCollapsedList <$> parseJSON v) -- <?> Key key
   where
-#if MIN_VERSION_aeson(2,0,0)
-    key = Key.fromText key'
-#else
-    key = key'
-#endif
-    addKeyName = (mappend ("failed to parse field " `mappend` T.unpack key' `mappend`": "))
+    addKeyName = (mappend ("failed to parse field " `mappend` show key `mappend`": "))
