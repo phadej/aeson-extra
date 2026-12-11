@@ -1,4 +1,3 @@
-{-# LANGUAGE CPP                 #-}
 {-# LANGUAGE DataKinds           #-}
 {-# LANGUAGE KindSignatures      #-}
 {-# LANGUAGE ScopedTypeVariables #-}
@@ -45,9 +44,7 @@ instance KnownSymbol s => FromJSON (SymTag s) where
   parseJSON v = typeMismatch ("SymTag " ++ show (symbolVal (Proxy :: Proxy s))) v
 
 instance KnownSymbol s => ToJSON (SymTag s) where
-#if MIN_VERSION_aeson (0,10,0)
   toEncoding _ = toEncoding (symbolVal (Proxy :: Proxy s))
-#endif
   toJSON _ = toJSON (symbolVal (Proxy :: Proxy s))
 
 -- | @since 0.4.1.0

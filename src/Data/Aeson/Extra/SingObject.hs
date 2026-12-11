@@ -32,12 +32,8 @@ import GHC.TypeLits        (KnownSymbol, Symbol, symbolVal)
 
 import qualified Data.Text as T
 
-#if MIN_VERSION_aeson(2,0,0)
 import qualified Data.Aeson.Key    as Key
 import qualified Data.Aeson.KeyMap as KM
-#else
-import qualified Data.HashMap.Strict as KM
-#endif
 
 #if MIN_VERSION_aeson(2,2,0)
 import Data.Aeson.Types (JSONPathElement (Key))
