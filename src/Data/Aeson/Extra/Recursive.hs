@@ -25,6 +25,8 @@ module Data.Aeson.Extra.Recursive (
     ValueF(..),
     ObjectF,
     ArrayF,
+    Pair,
+    Data.Aeson.Extra.Recursive.object,
     ) where
 
 import Prelude ()
@@ -85,3 +87,12 @@ instance Corecursive Value where
     embed (NumberF n) = Number n
     embed (BoolF b)   = Bool b
     embed NullF       = Null
+
+-- | Counterpart of 'Data.Aeson.Types.Pair'
+-- /Since: aeson-extra-0.6/
+type Pair a = (Key, a)
+
+-- | Counterpart of 'Data.Aeson.object'
+-- /Since: aeson-extra-0.6/
+object :: [Pair a] -> ValueF a
+object = ObjectF . KM.fromList
